@@ -1,11 +1,11 @@
 {
   "_comment": "API baseline for autogalaxy_assistant - see autoassistant/audit_skill_apis.py and skills/ag_audit_skill_apis.md. Regenerate with --write-baseline.",
-  "generated": "2026-12-20",
+  "generated": "2026-12-22",
   "versions": {
-    "autonerves": "2026.12.20.1",
-    "autoarray": "2026.12.20.1",
-    "autofit": "2026.12.20.1",
-    "autogalaxy": "2026.12.20.1"
+    "autonerves": "2026.12.22.1",
+    "autoarray": "2026.12.22.1",
+    "autofit": "2026.12.22.1",
+    "autogalaxy": "2026.12.22.1"
   },
   "api_surface": {
     "autonerves": {
@@ -21,8 +21,8 @@
       "n_symbols": 179
     },
     "autogalaxy": {
-      "hash": "0d121a5f3f1efbdec13fa63af25b361ba5b776298ff518ba0d24b550858f7018",
-      "n_symbols": 149
+      "hash": "654896ebf46f314c005433b1a27c82e3003e6205fc0d434db607dfdaab388c5a",
+      "n_symbols": 150
     },
     "autogalaxy.plot": {
       "hash": "8e6b5d5cc6b1b65fa5c3e8285749050d7b3bae6d8fbd1d05f6fc73532d78502d",
