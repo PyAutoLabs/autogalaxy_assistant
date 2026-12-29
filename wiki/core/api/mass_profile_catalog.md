@@ -4,7 +4,6 @@ sources:
   - project: PyAutoGalaxy
     paths:
       - autogalaxy/profiles/mass/total/
-      - autogalaxy/profiles/mass/dark/
       - autogalaxy/profiles/mass/stellar/
       - autogalaxy/profiles/mass/sheets/
       - autogalaxy/profiles/mass/point/
@@ -12,14 +11,18 @@ sources:
       - autogalaxy/profiles/light_linear_and_mass_profiles.py
       - autogalaxy/profiles/scaling_relations.py
     pinned_commit: 65b14d7767da194a21bf0f3a4345f0790af86ed4
+  - project: PyAutoGalaxy
+    paths:
+      - autogalaxy/profiles/mass/dark/
+    pinned_commit: 8f7b57e3d9159309da0e39d2c4abcd1ddc175760
   - project: autogalaxy_workspace
     paths:
       - scripts/guides/galaxies.py
       - scripts/guides/data_structures.py
       - scripts/guides/units/cosmology.py
     pinned_commit: d6db2643b9f2cd418efc9473f560dc2a2d459c73
-last_updated: 2026-08-01
-content_sha256: d18005775f5820aac4d52d5b2fb24ab742ed0b68c3ff811cacffa6c6cee24aee
+last_updated: 2026-12-29
+content_sha256: 44b47ffe3fbb0c98c3dd0b2aa81532aa954ca427199708e49a8d9aecca5a590d
 ---
 
 # Mass profile catalogue
@@ -108,30 +111,80 @@ truncation radii. The `B0` variants take a dimensionless normalisation instead. 
 ## Dark matter — `ag.mp`
 
 The NFW family and its variants. `kappa_s` is the dimensionless normalisation and
-`scale_radius` the NFW scale radius; the MCR variants replace both with a halo mass and a
-mass–concentration relation, so you fit a physically interpretable mass instead.
+`scale_radius` the NFW scale radius in arc-seconds.
 
 | Class | Parameters | Notes |
 |---|---|---|
-| `NFW` | `centre`, `ell_comps`, `kappa_s`, `scale_radius` | elliptical NFW |
-| `NFWSph` | `centre`, `kappa_s`, `scale_radius` | spherical NFW |
-| `NFWTruncatedSph` | `centre`, `kappa_s`, `scale_radius`, `truncation_radius` | truncated at a finite radius |
-| `NFWMCRDuffySph` | `centre`, `mass_at_200`, `redshift_object`, `redshift_source` | Duffy mass–concentration relation |
-| `NFWMCRLudlow` / `NFWMCRLudlowSph` | `centre`, (`ell_comps`,) `mass_at_200`, `redshift_object`, `redshift_source` | Ludlow (2016) relation |
-| `NFWMCRScatterLudlow` / `NFWMCRScatterLudlowSph` | as above `+ scatter_sigma` | Ludlow relation with scatter |
-| `NFWTruncatedMCRDuffySph` / `NFWTruncatedMCRLudlowSph` / `NFWTruncatedMCRScatterLudlowSph` | as above | truncated MCR variants |
-| `NFWVirialMassConcSph` | `centre`, `virial_mass`, `concentration`, `virial_overdens`, `redshift_object`, `redshift_source` | parameterised by virial mass and concentration |
+| `NFW` / `NFWSph` | `centre`, (`ell_comps`,) `kappa_s`, `scale_radius` | standard NFW |
 | `gNFW` / `gNFWSph` | `centre`, (`ell_comps`,) `kappa_s`, `inner_slope`, `scale_radius` | generalised NFW with a free inner slope |
-| `gNFWMCRLudlow` | `centre`, `ell_comps`, `mass_at_200`, `redshift_object`, `redshift_source`, `inner_slope` | gNFW on the Ludlow relation |
-| `gNFWVirialMassConcSph` | `centre`, `log10m_vir`, `c_2`, `overdens`, `redshift_object`, `redshift_source`, `inner_slope` | gNFW by virial mass |
-| `gNFWVirialMassgNFWConcSph` | as above | gNFW-specific concentration definition |
 | `cNFW` / `cNFWSph` | `centre`, (`ell_comps`,) `kappa_s`, `scale_radius`, `core_radius` | cored NFW |
-| `cNFWMCRLudlow` / `cNFWMCRLudlowSph` / `cNFWMCRScatterLudlow` / `cNFWMCRScatterLudlowSph` | MCR forms of `cNFW` | |
+| `NFWTruncatedSph` | `centre`, `kappa_s`, `scale_radius`, `truncation_radius` | NFW truncated at a finite radius |
 | `KaplinghatCoredNFWSph` | `centre`, `kappa_s`, `scale_radius`, `sigma_over_m`, `t_age`, `interaction_radius` | self-interacting dark matter core |
-| `KaplinghatCoredNFWMCRLudlowSph` | `centre`, `mass_at_200`, `sigma_over_m`, `t_age`, `redshift_object`, `redshift_source` | MCR form of the above |
+| `YangSIDMSph` | `centre`, `kappa_s`, `scale_radius`, `tau` | self-interacting dark matter with gravothermal evolution |
+| `NFWApertureMass` / `NFWApertureMassSph` | `centre`, (`ell_comps`,) `mass_ap`, `scale_radius`, `theta_ap` | NFW set by its projected mass inside an aperture |
+| `gNFWApertureMass` / `gNFWApertureMassSph` | as above `+ inner_slope` | gNFW set by its projected mass inside an aperture |
+
+### Halos set by their mass
+
+Simulations and observations describe a halo by its mass, not by `kappa_s`. The `M200` classes
+take a mass and a concentration, and convert them to `kappa_s` and `scale_radius`. There is one
+class per halo shape:
+
+| Class | Parameters added to `centre`, (`ell_comps`,) `mass_at_200`, `c200`, `redshift_object`, `redshift_source` |
+|---|---|
+| `NFWM200` / `NFWM200Sph` | none |
+| `gNFWM200` / `gNFWM200Sph` | `inner_slope` |
+| `cNFWM200` / `cNFWM200Sph` | `f_c`, the core radius in units of the scale radius |
+| `NFWTruncatedM200Sph` | `truncation_factor`, the truncation radius in units of r200 |
+| `KaplinghatCoredNFWM200Sph` | `sigma_over_m`, `t_age` |
+| `YangSIDMM200Sph` | `sigma_over_m`, `velocity_exponent`, `velocity_ref`, `t_age` |
+
+- `mass_at_200` is the mass in solar masses inside r200, the radius within which the mean density
+  is 200 times the critical density at the halo's redshift.
+- `c200` is the concentration, r200 divided by the scale radius. It is a number or a
+  mass-concentration relation: `ag.mp.Ludlow16(scatter_sigma=0.0)`, which is the default if
+  `c200` is omitted, or `ag.mp.Duffy08()`. Every relation works with every halo shape.
+- For another relation, subclass `ag.mp.ConcentrationRelation` and write its
+  `concentration_from` method.
+
+```python
+halo = ag.mp.NFWM200Sph(mass_at_200=1.0e12)  # c200 from the Ludlow16 relation
+halo = ag.mp.NFWM200Sph(mass_at_200=1.0e12, c200=ag.mp.Duffy08())
+halo = ag.mp.NFWM200Sph(mass_at_200=1.0e12, c200=10.0)
+
+model = af.Model(ag.mp.NFWM200Sph)  # free: centre, mass_at_200
+model.c200 = af.Model(ag.mp.Ludlow16)  # adds c200.scatter_sigma, prior N(0, 1)
+model.c200 = af.UniformPrior(lower_limit=2.0, upper_limit=20.0)  # or free, with no relation
+```
+
+Adapted from the `NFWM200` docstring in `PyAutoGalaxy:autogalaxy/profiles/mass/dark/m200.py`.
+
+### Old names, kept for existing scripts
+
+Older scripts and results use one class per combination of halo shape and relation. Those classes
+still work. Do not use them in new models: the `M200` class gives the same halo.
+
+| Old class | Same halo in new models |
+|---|---|
+| `NFWMCRLudlow` / `NFWMCRLudlowSph` | `NFWM200` / `NFWM200Sph` |
+| `NFWMCRScatterLudlow` / `NFWMCRScatterLudlowSph` | `NFWM200` / `NFWM200Sph` with `c200=Ludlow16(scatter_sigma=...)` |
+| `NFWMCRDuffySph` | `NFWM200Sph` with `c200=Duffy08()` |
+| `NFWVirialMassConcSph` | `NFWM200Sph` with `c200=concentration`, for `virial_overdens=200` only |
+| `gNFWMCRLudlow` | `gNFWM200` |
+| `gNFWVirialMassConcSph` | `gNFWM200Sph` with `c200=(2 - inner_slope) * c_2`, for `overdens=200` only |
+| `gNFWVirialMassgNFWConcSph` | `gNFWM200Sph` with `c200=c_gNFW`, for `overdens=200` only |
+| `cNFWMCRLudlow` / `cNFWMCRLudlowSph` | `cNFWM200` / `cNFWM200Sph` |
+| `cNFWMCRScatterLudlow` / `cNFWMCRScatterLudlowSph` | `cNFWM200` / `cNFWM200Sph` with `c200=Ludlow16(scatter_sigma=...)` |
+| `NFWTruncatedMCRLudlowSph` | `NFWTruncatedM200Sph` |
+| `NFWTruncatedMCRScatterLudlowSph` | `NFWTruncatedM200Sph` with `c200=Ludlow16(scatter_sigma=...)` |
+| `NFWTruncatedMCRDuffySph` | `NFWTruncatedM200Sph` with `c200=Duffy08()` |
+| `KaplinghatCoredNFWMCRLudlowSph` | `KaplinghatCoredNFWM200Sph` |
+| `YangSIDMMCRLudlowSph` | `YangSIDMM200Sph` |
+
+The default `mass_at_200` differs between some old and new classes, so input it.
 
 Source: `PyAutoGalaxy:autogalaxy/profiles/mass/dark/`. `redshift_object` and `redshift_source`
-appear because a mass–concentration relation needs distances; see
+appear because the conversion from a physical mass needs distances; see
 [`../concepts/cosmology_and_units`](../concepts/cosmology_and_units.md).
 
 ## Stellar mass — `ag.mp`
@@ -233,7 +286,7 @@ component a dynamical mass measurement of a galaxy nucleus needs. Sources:
 | Logarithmic slope of the total density | `ag.mp.PowerLaw`, `slope` free |
 | Dynamical comparison via velocity dispersion | `ag.mp.dPIEMass` (or `dPIEMassSph`) |
 | Stellar mass from a fitted light model | the matching `ag.mp` stellar profile, or `ag.lmp.*` |
-| Stars-plus-dark decomposition | `ag.lmp.Sersic` + `ag.mp.NFWMCRLudlow` |
+| Stars-plus-dark decomposition | `ag.lmp.Sersic` + `ag.mp.NFWM200` |
 | Radially varying M/L (population or IMF gradient) | `ag.mp.SersicGradient` |
 | Central black hole | `ag.mp.SMBH` on top of a stellar component |
 | Mass field from a simulation | `ag.mp.InputDeflections` |
