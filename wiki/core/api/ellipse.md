@@ -28,7 +28,7 @@ sources:
       - config/priors/ellipse/ellipse_multipole.yaml
     pinned_commit: ed72fabb33e14a9a701a4d280e8775dd3a20e98c
 last_updated: 2026-08-01
-content_sha256: 349e8f331c85e1a821c9eeb4fb97360a40e451f98b6031293f0817e89ebd6f60
+content_sha256: 59c81a2dcdf17f7bd6e093efa2a8be2da006a49c7beac5ffe6906849f4222eee
 ---
 
 # Ellipse fitting
@@ -207,6 +207,7 @@ search = af.DynestyStatic(
     name="fit_start",
     unique_tag=dataset_name,
     sample="rwalk",
+    walks=5,
     nlive=50,
 )
 
@@ -223,8 +224,8 @@ Three things are deliberate here:
   radius*, so the size is an input and the shape is what you infer. With `centre` and `ell_comps`
   free this is an N=4 fit.
 - **`af.DynestyStatic`** rather than Nautilus. Testing found Dynesty with random-walk sampling the
-  most accurate and efficient search for isophote fitting specifically. See
-  [`searches`](./searches.md).
+  most accurate and efficient search for isophote fitting specifically. `walks=5` is passed because
+  PyAutoFit's default can differ between versions. See [`searches`](./searches.md).
 - **`use_jax=False`**. Ellipse fitting is not JAX-traceable, and every workspace ellipse example
   passes this explicitly. It is not an oversight; leaving the default in place is the error.
 
@@ -265,6 +266,7 @@ for i in range(len(major_axis_list)):
         name=f"fit_{i}",
         unique_tag=dataset_name,
         sample="rwalk",
+        walks=5,
         nlive=50,
         number_of_cores=4,
     )

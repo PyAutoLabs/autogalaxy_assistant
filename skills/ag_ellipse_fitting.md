@@ -224,8 +224,9 @@ __Search__
 Dynesty rather than Nautilus. Extensive testing has shown Dynesty with `sample="rwalk"` gives the
 most accurate and efficient results for ellipse fitting specifically — a small, low-dimensional
 parameter space with a likelihood surface unlike a light-profile fit's
-(`PyAutoFit:autofit/non_linear/search/nest/dynesty/`). `n_live=50` is ample for N=4; the default
-of 200 is more than these models need.
+(`PyAutoFit:autofit/non_linear/search/nest/dynesty/`). `nlive=50` is ample for N=4 — Dynesty's
+name is `nlive`, and it ignores Nautilus's `n_live`. `walks=5` is the number of random-walk steps
+for galaxy fits; always pass it, because PyAutoFit's default can differ between versions.
 
 `iterations_per_quick_update=10000` is high because these fits are fast: writing results and
 visualisation to disk would otherwise dominate the run time.
@@ -235,7 +236,8 @@ search = af.DynestyStatic(
     name="fit_start",
     unique_tag="my_galaxy",
     sample="rwalk",
-    n_live=50,
+    walks=5,
+    nlive=50,
     iterations_per_quick_update=10000,
 )
 
@@ -344,7 +346,8 @@ for i, major_axis in enumerate(major_axis_list):
         name=f"fit_{i}",
         unique_tag="my_galaxy",
         sample="rwalk",
-        n_live=50,
+        walks=5,
+        nlive=50,
         number_of_cores=4,
         iterations_per_quick_update=10000,
     )
@@ -580,7 +583,7 @@ bars on a shape profile rather than quoting point estimates, and it is the right
   [`ag_build_imaging_model`](./ag_build_imaging_model.md). An ellipticity profile rising outwards
   is the argument for a bulge-plus-disk fit, and the ellipse fit gives you the priors.
 - **Configure the search** → [`ag_configure_search`](./ag_configure_search.md), remembering that
-  the choices here (Dynesty, `sample="rwalk"`, `use_jax=False`) are ellipse-specific.
+  the choices here (Dynesty, `sample="rwalk"`, `walks=5`, `use_jax=False`) are ellipse-specific.
 - **Run and watch the output folder** → [`ag_run_search`](./ag_run_search.md).
 - **Read many fits back** → [`ag_load_results`](./ag_load_results.md).
 - **A fit returns a wild axis ratio, or the PA jumps by 90°** →
@@ -617,8 +620,8 @@ is the place to start instead.)
 1. Set the mask radius consciously and keep it in a variable — it bounds the ellipse ladder, and
    ellipses are stopped at `0.9 * mask_radius`.
 2. Load the dataset **without** a PSF; ellipse fitting never convolves.
-3. Use `af.DynestyStatic(sample="rwalk", n_live=50)` and `ag.AnalysisEllipse(..., use_jax=False)` —
-   `use_jax` defaults to `True` and must be overridden.
+3. Use `af.DynestyStatic(sample="rwalk", walks=5, nlive=50)` and
+   `ag.AnalysisEllipse(..., use_jax=False)` — `use_jax` defaults to `True` and must be overridden.
 4. Fix `major_axis` on every ellipse; it is the radius you chose, never a fitted parameter.
 5. Fit one small ellipse with the centre free, then pin that centre for the whole ladder (N=4 → 2).
 6. Call `axis_ratio()` and `angle()` with parentheses — they are methods, and forgetting them
