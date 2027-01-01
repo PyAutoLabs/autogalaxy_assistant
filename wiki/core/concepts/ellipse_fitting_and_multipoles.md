@@ -16,7 +16,7 @@ sources:
       - scripts/ellipse/simulator.py
     pinned_commit: d6db2643b9f2cd418efc9473f560dc2a2d459c73
 last_updated: 2026-08-01
-content_sha256: 5ea82fa6f573d030694f5807f465344814471abba95e1a8545bb8fd79795a856
+content_sha256: b5b96075e4a41154bb8ec4498681024038582dd1213f0c8f8e5518627479d24c
 ---
 
 # Ellipse fitting and multipoles
@@ -132,7 +132,8 @@ search = af.DynestyStatic(
     name="fit_start",
     unique_tag=dataset_name,
     sample="rwalk",
-    n_live=50,
+    walks=5,
+    nlive=50,
     iterations_per_quick_update=10000,
 )
 
@@ -149,8 +150,9 @@ result = search.fit(model=model, analysis=analysis)
   analysis: you are measuring shape *as a function of* radius, so letting it float would be
   measuring nothing.
 - **`DynestyStatic` with `sample="rwalk"`, not `Nautilus`.** Extensive testing found random-walk
-  Dynesty the most accurate and efficient search for this particular likelihood; `n_live=50`
-  is ample for a 2–4 parameter model, and the likelihood is fast (~0.04 s).
+  Dynesty the most accurate and efficient search for this particular likelihood; `nlive=50`
+  is ample for a 2–4 parameter model, and the likelihood is fast (~0.04 s). `walks=5` is passed
+  because PyAutoFit's default can differ between versions.
 
 **`use_jax=False` is required.** Ellipse fitting is not JAX-traceable — the interpolation is
 not expressible in the traced pipeline — so it runs on NumPy. It is one of the few parts of

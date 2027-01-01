@@ -30,7 +30,7 @@ sources:
       - config/general.yaml
     pinned_commit: ed72fabb33e14a9a701a4d280e8775dd3a20e98c
 last_updated: 2026-10-15
-content_sha256: 4cca378ac23d92ecbd5467a083365f23ffb557c7e9845c56b62feab5b5b99140
+content_sha256: 274b185965590ae10a9ba5ce94d04fccf6265e4be0c0ad046287456433872c50
 ---
 
 # Non-linear search catalogue
@@ -129,6 +129,7 @@ search = af.DynestyStatic(
     name="fit_start",
     unique_tag=dataset_name,
     sample="rwalk",
+    walks=5,
     nlive=50,
 )
 ```
@@ -138,7 +139,13 @@ Adapted from `autogalaxy_workspace:scripts/ellipse/modeling.py` and
 `PyAutoFit:autofit/non_linear/search/nest/dynesty/`. Reference: Speagle (2020), arXiv:1904.02180.
 
 - `DynestyStatic` takes `nlive`, `dlogz`, `maxiter`, `logl_max`; `DynestyDynamic` takes
-  `nlive_init`, `dlogz_init`, `logl_max_init`, `maxcall_init`, `maxiter_init`.
+  `nlive_init`, `dlogz_init`, `logl_max_init`, `maxcall_init`, `maxiter_init`. Neither reads
+  Nautilus's `n_live`: it is ignored, with only a warning in the log, and the default number of live
+  points is used.
+- Pass `walks=5` (random-walk steps per new live point) in every galaxy fit, rather than rely on
+  PyAutoFit's default: that is 5 up to release 2026.12.25.1 and can be 30 in later ones. `walks` is
+  part of the identifier that names the output folder, so a changed default also starts a fit again
+  in a new folder.
 - Dynesty's own sampler options pass straight through: `sample` (`"rwalk"`, `"slice"`, …),
   `walks`, `bound`, `bootstrap`, `enlarge`, `update_interval`, `facc`, `slices`, `fmove`,
   `max_move`. `guides/modeling/searches.py` sets all of them explicitly if you want a template.
@@ -366,7 +373,7 @@ passed priors become (see [`configuration`](./configuration.md) and
 | Results you will quote, model under ~30 free parameters | `Nautilus(n_live=200)` |
 | Production run, complex or multi-modal model | `Nautilus(n_live=400)`, higher `n_batch` if VRAM allows |
 | Bayesian evidence comparison between models | `Nautilus` or `DynestyStatic` |
-| Ellipse / isophote fitting | `DynestyStatic(sample="rwalk", nlive=50)` |
+| Ellipse / isophote fitting | `DynestyStatic(sample="rwalk", walks=5, nlive=50)` |
 | Independent cross-check of a Nautilus posterior | `DynestyStatic` or `Zeus` |
 | Posterior refinement around a known mode | `Zeus` or `Emcee` with an `initializer` |
 | Map a parameter on a fixed grid | `af.SearchGridSearch` |

@@ -18,7 +18,7 @@ sources:
       - scripts/guides/results/start_here.py
     pinned_commit: d6db2643b9f2cd418efc9473f560dc2a2d459c73
 last_updated: 2026-08-07
-content_sha256: 2bc7dd5c9f5c7dcd223ae17c6cdbdf3314b0a34c906b758cf33235ddf6a4e260
+content_sha256: 79f0aee1f98e4a22f240bf3489493d9de454e3e16d435586e5f6ac604a7fe270
 ---
 
 # The non-linear search
@@ -116,8 +116,10 @@ them when you know why.
 **Nested sampling** — `af.DynestyStatic`, `af.DynestyDynamic`. Dynesty with random-walk
 sampling (`sample="rwalk"`) was the default before Nautilus and remains a good independent
 cross-check. It is also the **recommended search for ellipse fitting**, where testing found
-it the most accurate and efficient. `af.NSS` (nested slice sampling via BlackJAX) runs the
-whole sampler inside `jax.jit` and needs a JAX-traceable analysis (`use_jax=True`).
+it the most accurate and efficient. Pass `walks=5` for galaxy fits, because PyAutoFit's default
+can differ between versions (see [`searches`](../api/searches.md)). `af.NSS` (nested slice
+sampling via BlackJAX) runs the whole sampler inside `jax.jit` and needs a JAX-traceable analysis
+(`use_jax=True`).
 
 **MCMC** — `af.Emcee` (affine-invariant ensemble) and `af.Zeus` (ensemble slice sampler).
 Zeus is the better of the two for this problem class in the workspace's testing, though
@@ -143,7 +145,7 @@ that priors produce sensible galaxies.
 | Errors you will quote in a paper | `af.Nautilus` |
 | Complex or high-dimensional model | `af.Nautilus`, higher `n_live` |
 | Independent cross-check of a Nautilus result | `af.DynestyStatic` |
-| Ellipse / isophote fitting | `af.DynestyStatic(sample="rwalk")` |
+| Ellipse / isophote fitting | `af.DynestyStatic(sample="rwalk", walks=5)` |
 | Refining a posterior around a known mode | `af.Zeus` |
 | Evaluating a fixed model once | `af.Drawer` |
 
